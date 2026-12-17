@@ -1,33 +1,38 @@
-"""The Cat's One-Line Resignation.
+"""The house cat resigns, formally, in a single line.
 
-Drafts rejected: a pure litter-box complaint (one-note) and a
-threat to move to the neighbours (familiar). Ending on reluctant
-love makes the formal resignation land warmer and funnier.
+A pure litter-box complaint was one-note and moving in with the
+neighbours felt familiar. Ending on reluctant love makes the
+formal notice land warmer, and funnier, than a simple grievance.
+The contract language keeps the cat coolly professional.
 """
 
 import os
 import sys
 
-TEXT = 'I hereby resign from the 6 a.m. yowling shift; the litter box was never in my contract, and neither was loving you this much.'
+NOTE = (
+    "I hereby resign from the 6 a.m. yowling shift; the litter box "
+    "was never in my contract, and neither was loving you this much."
+)
+MAX_WORDS = 25
 
 
-def validate(text: str) -> None:
-    assert 1 <= len(text) <= 200
-    assert "\n" not in text
-    assert text.isascii()
-    assert len(text.split()) <= 25
+def check_note(note: str) -> None:
+    if len(note.split()) > MAX_WORDS:
+        raise ValueError("the resignation runs over 25 words")
+    if "\n" in note or not note.isascii():
+        raise ValueError("the resignation must be one ASCII line")
 
 
 def main() -> int:
-    validate(TEXT)
+    check_note(NOTE)
     try:
         os.makedirs("/output", exist_ok=True)
-        with open("/output/entry.txt", "w", encoding="utf-8") as fh:
-            fh.write(TEXT)
+        with open("/output/entry.txt", "w", encoding="utf-8") as out:
+            out.write(NOTE)
         os.chmod("/output/entry.txt", 0o644)
-    except OSError as err:
-        print(f"could not write /output/entry.txt: {err}", file=sys.stderr)
-    print(TEXT)
+    except OSError as problem:
+        print(f"entry.txt not written: {problem}", file=sys.stderr)
+    print(NOTE)
     return 0
 
 
